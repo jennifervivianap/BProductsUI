@@ -1,0 +1,105 @@
+<section class="products-page">
+  <main class="container">
+    <div class="toolbar">
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search..."
+        aria-label="Buscar productos financieros"
+        [ngModel]="searchTerm"
+        (ngModelChange)="onSearchChange($event)"
+      />
+
+      <button type="button" class="btn-primary">
+        Agregar
+      </button>
+    </div>
+
+    <div *ngIf="isLoading" class="state-card">
+      Cargando productos financieros...
+    </div>
+
+    <div *ngIf="!isLoading && errorMessage" class="state-card state-card--error">
+      <p class="state-message">{{ errorMessage }}</p>
+      <div class="state-actions">
+        <button type="button" class="btn-secondary" (click)="loadProducts()">
+          Reintentar
+        </button>
+        <button type="button" class="btn-primary" (click)="useMockFallback()">
+          Usar datos de respaldo (prueba local)
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && usingFallbackData" class="fallback-banner">
+      Mostrando datos locales de respaldo mientras el servicio externo responde 503.
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage" class="table-card">
+      <div class="table-wrapper">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Logo</th>
+              <th>Nombre del producto</th>
+              <th>Descripción</th>
+              <th>Fecha de liberación</th>
+              <th>Fecha de reestructuración</th>
+              <th class="actions-col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of visibleProducts">
+              <td>
+                <img
+                  class="product-logo"
+                  [src]="product.logo"
+                  [alt]="product.name"
+                  (error)="onImageError($event)"
+                />
+              </td>
+              <td class="product-name">{{ product.name }}</td>
+              <td>{{ product.description }}</td>
+              <td>{{ product.date_release | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ product.date_revision | date: 'dd/MM/yyyy' }}</td>
+              <td class="actions-col">
+                <button
+                  type="button"
+                  class="menu-trigger"
+                  [attr.aria-label]="'Acciones para ' + product.name"
+                >
+                  ⋮
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="visibleProducts.length === 0">
+              <td colspan="6" class="empty-row">
+                No hay productos para mostrar.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <span class="results-count">
+          {{ filteredProducts.length }} Resultados
+        </span>
+
+        <label class="page-size-control">
+          <span class="sr-only">Cantidad de registros</span>
+          <select
+            class="page-size-select"
+            [ngModel]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)"
+          >
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
+              {{ size }}
+            </option>
+          </select>
+        </label>
+      </footer>
+    </div>
+  </main>
+</section>
