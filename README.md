@@ -123,7 +123,7 @@ Comandos:
 ```bash
 npm test          # ejecuta todas las pruebas (Jest)
 npm run build     # compilación de producción con prerender
-npm start         # servidor de desarrollo (ng serve)
+npm start         # servidor de desarrollo (ng serve -o)
 ```
 
 Escenarios de prueba manual con datos listos para usar: ver [`ejemplo.txt`](./ejemplo.txt).
