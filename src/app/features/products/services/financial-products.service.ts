@@ -76,6 +76,6 @@ export class FinancialProductsService {
       }
     }
 
-    return throwError(() => new Error(message));
+    return throwError(() => new Error(message, { cause: error }));
   }
 }

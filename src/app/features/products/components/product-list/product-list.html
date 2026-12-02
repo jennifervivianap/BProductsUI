@@ -15,8 +15,11 @@
       </button>
     </div>
 
-    <div *ngIf="isLoading" class="state-card">
-      Cargando productos financieros...
+    <div *ngIf="isLoading" class="state-card" role="status">
+      <p>Cargando productos financieros...</p>
+      <button type="button" class="btn-primary" (click)="useMockFallback()">
+        Usar datos de respaldo (prueba local)
+      </button>
     </div>
 
     <div *ngIf="!isLoading && errorMessage" class="state-card state-card--error">
@@ -32,7 +35,10 @@
     </div>
 
     <div *ngIf="!isLoading && usingFallbackData" class="fallback-banner">
-      Mostrando datos locales de respaldo mientras el servicio externo responde 503.
+      Mostrando datos locales de prueba, no productos del servicio.
+      <button type="button" class="btn-secondary" (click)="loadProducts()">
+        Reintentar conexión
+      </button>
     </div>
 
     <div *ngIf="!isLoading && !errorMessage" class="table-card">
@@ -87,10 +93,41 @@
           {{ filteredProducts.length }} Resultados
         </span>
 
+        <nav
+          class="pagination-controls"
+          aria-label="Paginación de productos"
+          *ngIf="filteredProducts.length > 0"
+        >
+          <button
+            type="button"
+            class="page-btn"
+            aria-label="Página anterior"
+            [disabled]="!canGoPrevious"
+            (click)="previousPage()"
+          >
+            &lt;
+          </button>
+
+          <span class="page-indicator">
+            Página {{ safeCurrentPage }} de {{ totalPages }}
+          </span>
+
+          <button
+            type="button"
+            class="page-btn"
+            aria-label="Página siguiente"
+            [disabled]="!canGoNext"
+            (click)="nextPage()"
+          >
+            &gt;
+          </button>
+        </nav>
+
         <label class="page-size-control">
           <span class="sr-only">Cantidad de registros</span>
           <select
             class="page-size-select"
+            aria-label="Cantidad de registros por página"
             [ngModel]="pageSize"
             (ngModelChange)="onPageSizeChange($event)"
           >

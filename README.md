@@ -53,7 +53,17 @@ Al probar el endpoint remoto se obtuvo `503 Service Unavailable`, lo que indica 
 - **Servicio oficial:** conserva la URL remota especificada.
 - **Mock local:** configura `baseUrl` como `http://localhost:3000/ipf-msa-productosfinancieros` y asegúrate de que el mock esté ejecutándose en el puerto `3000` y exponga las rutas esperadas.
 
-La aplicación no cambia automáticamente al mock cuando recibe un `503`; el cambio de `baseUrl` debe hacerse manualmente.
+La carga de productos espera hasta 10 segundos. Durante la espera o si ocurre un
+error, se pueden elegir los datos locales de prueba con el botón de respaldo.
+Al reintentar la conexión, si vuelve a fallar, se muestra el error y se puede
+seleccionar nuevamente el respaldo.
+Estos datos no provienen de la API ni representan productos reales. La aplicación no
+cambia automáticamente a un servidor mock; el cambio de `baseUrl` debe hacerse
+manualmente.
+
+Los productos guardados localmente se muestran junto con los datos de respaldo cuando
+se vuelve a utilizar ese modo; no se sincronizan automáticamente con la API. El botón
+«Agregar» todavía no está conectado a un formulario.
 
 ## Running end-to-end tests
 
