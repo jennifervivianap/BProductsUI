@@ -62,8 +62,9 @@ cambia automáticamente a un servidor mock; el cambio de `baseUrl` debe hacerse
 manualmente.
 
 Los productos guardados localmente se muestran junto con los datos de respaldo cuando
-se vuelve a utilizar ese modo; no se sincronizan automáticamente con la API. El botón
-«Agregar» todavía no está conectado a un formulario.
+se vuelve a utilizar ese modo; no se sincronizan automáticamente con la API. El
+formulario guarda localmente cuando se usa ese modo o falla el guardado remoto, y
+regresa a la lista local. El botón «Agregar» abre el formulario de registro.
 
 ## Running end-to-end tests
 

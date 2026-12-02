@@ -6,6 +6,7 @@ import { FinancialProduct } from '../../../core/models/financial-product.model';
 })
 export class ProductLocalFallbackService {
   private readonly storageKey = 'b_products_ui_local_fallback_v1';
+  isLocalMode = false;
 
   readonly seedProducts: FinancialProduct[] = [
     {
@@ -213,6 +214,12 @@ export class ProductLocalFallbackService {
       product,
       ...current.filter((item) => item.id !== product.id),
     ];
+    localStorage.setItem(this.storageKey, JSON.stringify(updated));
+    return updated;
+  }
+
+  deleteLocalProduct(id: string): FinancialProduct[] {
+    const updated = this.getSavedProducts().filter((item) => item.id !== id);
     localStorage.setItem(this.storageKey, JSON.stringify(updated));
     return updated;
   }

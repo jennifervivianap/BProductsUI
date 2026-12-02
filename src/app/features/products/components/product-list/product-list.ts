@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Subscription, TimeoutError, timeout } from 'rxjs';
 import { FinancialProduct } from '../../../../core/models/financial-product.model';
 import { FinancialProductsService } from '../../services/financial-products.service';
@@ -9,7 +10,7 @@ import { ProductLocalFallbackService } from '../../services/product-local-fallba
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './product-list.html',
   styleUrls: ['./product-list.scss'],
 })
@@ -23,6 +24,10 @@ export class ProductListComponent implements OnInit, OnDestroy {
   isLoading = true;
   errorMessage: string | null = null;
   usingFallbackData = false;
+  deleteError: string | null = null;
+  openMenuId: string | null = null;
+  menuPosition = { top: 0, right: 0 };
+  productToDelete: FinancialProduct | null = null;
 
   private loadSubscription?: Subscription;
 
@@ -35,7 +40,11 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.loadProducts();
+      if (this.localFallbackService.isLocalMode) {
+        this.useMockFallback();
+      } else {
+        this.loadProducts();
+      }
     }
   }
 
@@ -48,6 +57,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = null;
     this.usingFallbackData = false;
+    this.localFallbackService.isLocalMode = false;
     this.currentPage = 1;
 
     this.loadSubscription = this.financialProductsService
@@ -74,9 +84,15 @@ export class ProductListComponent implements OnInit, OnDestroy {
   useMockFallback(): void {
     this.loadSubscription?.unsubscribe();
     this.isLoading = false;
-    this.products = this.localFallbackService.getAllFallbackProducts();
-    this.usingFallbackData = true;
-    this.errorMessage = null;
+    try {
+      this.products = this.localFallbackService.getAllFallbackProducts();
+      this.localFallbackService.isLocalMode = true;
+      this.usingFallbackData = true;
+      this.errorMessage = null;
+    } catch {
+      this.usingFallbackData = false;
+      this.errorMessage = 'No se pudieron leer los productos locales.';
+    }
     this.currentPage = 1;
     this.changeDetector.markForCheck();
   }
@@ -89,14 +105,90 @@ export class ProductListComponent implements OnInit, OnDestroy {
         this.changeDetector.markForCheck();
       },
       error: () => {
-        this.localFallbackService.saveLocalProduct(product);
-        this.products = this.localFallbackService.getAllFallbackProducts();
-        this.usingFallbackData = true;
-        this.errorMessage = null;
-        this.currentPage = 1;
-        this.changeDetector.markForCheck();
+        try {
+          this.localFallbackService.saveLocalProduct(product);
+          this.useMockFallback();
+        } catch {
+          this.errorMessage = 'No se pudo guardar el producto en el almacenamiento local.';
+          this.changeDetector.markForCheck();
+        }
       },
     });
+  }
+
+  toggleMenu(product: FinancialProduct, event: Event): void {
+    event.stopPropagation();
+    if (this.openMenuId === product.id) {
+      this.closeMenu();
+      return;
+    }
+    const trigger = event.currentTarget as HTMLElement;
+    const rect = trigger.getBoundingClientRect();
+    this.menuPosition = { top: rect.bottom + 4, right: window.innerWidth - rect.right };
+    this.openMenuId = product.id;
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    if (this.openMenuId !== null) {
+      this.openMenuId = null;
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  requestDelete(product: FinancialProduct): void {
+    this.closeMenu();
+    this.deleteError = null;
+    this.productToDelete = product;
+    this.changeDetector.markForCheck();
+  }
+
+  cancelDelete(): void {
+    this.productToDelete = null;
+    this.changeDetector.markForCheck();
+  }
+
+  confirmDelete(): void {
+    const product = this.productToDelete;
+    this.productToDelete = null;
+    if (product) {
+      this.deleteProduct(product);
+    }
+  }
+
+  deleteProduct(product: FinancialProduct): void {
+    this.deleteError = null;
+
+    if (this.localFallbackService.isLocalMode) {
+      this.deleteLocally(product.id);
+      return;
+    }
+
+    this.financialProductsService.deleteProduct(product.id).subscribe({
+      next: () => {
+        this.removeFromView(product.id);
+      },
+      error: () => {
+        this.deleteLocally(product.id);
+      },
+    });
+  }
+
+  private deleteLocally(id: string): void {
+    try {
+      this.localFallbackService.deleteLocalProduct(id);
+      this.removeFromView(id);
+    } catch {
+      this.deleteError = 'No se pudo eliminar el producto del almacenamiento local.';
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  private removeFromView(id: string): void {
+    this.products = this.products.filter((item) => item.id !== id);
+    this.currentPage = this.safeCurrentPage;
+    this.changeDetector.markForCheck();
   }
 
   onSearchChange(value: string): void {

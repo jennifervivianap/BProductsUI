@@ -2,7 +2,8 @@ import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
+import { Router, provideRouter } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
 import { FinancialProduct } from '../../../../core/models/financial-product.model';
 import { FinancialProductsService } from '../../services/financial-products.service';
 import { ProductLocalFallbackService } from '../../services/product-local-fallback.service';
@@ -26,12 +27,23 @@ describe('ProductListComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [{ provide: FinancialProductsService, useValue: service }],
+      providers: [provideRouter([]), { provide: FinancialProductsService, useValue: service }],
     }).compileComponents();
 
     jest.spyOn(TestBed.inject(ProductLocalFallbackService), 'getSavedProducts').mockReturnValue([]);
     fixture = TestBed.createComponent(ProductListComponent);
     component = fixture.componentInstance;
+  });
+
+  it('navigates to the product form from the add button', () => {
+    const router = TestBed.inject(Router);
+    const navigate = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.toolbar button') as HTMLButtonElement).click();
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][0].toString()).toBe('/products/new');
   });
 
   it('allows using local data while loading and cancels the request', () => {
@@ -105,7 +117,7 @@ describe('ProductListComponent API fallback', () => {
   it('shows a 503 error and loads local products only when requested', async () => {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     const fallback = TestBed.inject(ProductLocalFallbackService);
@@ -141,7 +153,7 @@ describe('ProductListComponent API fallback', () => {
   it('does not automatically use local data for a 400 response', async () => {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     const http = TestBed.inject(HttpTestingController);
@@ -159,7 +171,7 @@ describe('ProductListComponent API fallback', () => {
   it('shows an error for a network error reported as status 0', async () => {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     jest.spyOn(TestBed.inject(ProductLocalFallbackService), 'getSavedProducts').mockReturnValue([]);
@@ -178,7 +190,7 @@ describe('ProductListComponent API fallback', () => {
   it('shows the 503 error after retrying from local data until fallback is selected again', async () => {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     jest.spyOn(TestBed.inject(ProductLocalFallbackService), 'getSavedProducts').mockReturnValue([]);
@@ -207,7 +219,7 @@ describe('ProductListComponent API fallback', () => {
   it('persists a product after a backend failure and restores it on reload', async () => {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     const key = 'b_products_ui_local_fallback_v1';
@@ -232,6 +244,7 @@ describe('ProductListComponent API fallback', () => {
       expect(JSON.parse(localStorage.getItem(key) || 'null')).toEqual([product]);
       fixture.destroy();
 
+      TestBed.inject(ProductLocalFallbackService).isLocalMode = false;
       const reloaded = TestBed.createComponent(ProductListComponent);
       reloaded.detectChanges();
       http.expectOne((request) => request.method === 'GET')
@@ -250,7 +263,7 @@ describe('ProductListComponent API fallback', () => {
   it('reports a storage failure instead of claiming the product was saved', async () => {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     const fallback = TestBed.inject(ProductLocalFallbackService);
@@ -274,12 +287,128 @@ describe('ProductListComponent API fallback', () => {
   });
 });
 
+describe('ProductListComponent delete', () => {
+  const products = [
+    { id: 'a1', name: 'Producto A', description: 'Descripción A larga', logo: 'a.png', date_release: '2030-01-01', date_revision: '2031-01-01' },
+    { id: 'b2', name: 'Producto B', description: 'Descripción B larga', logo: 'b.png', date_release: '2030-01-01', date_revision: '2031-01-01' },
+  ] as FinancialProduct[];
+  let service: { getProducts: jest.Mock; deleteProduct: jest.Mock };
+  let fallback: ProductLocalFallbackService;
+  let component: ProductListComponent;
+  let fixture: ComponentFixture<ProductListComponent>;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    service = { getProducts: jest.fn(() => of(products)), deleteProduct: jest.fn() };
+    await TestBed.configureTestingModule({
+      imports: [ProductListComponent],
+      providers: [provideRouter([]), { provide: FinancialProductsService, useValue: service }],
+    }).compileComponents();
+    fallback = TestBed.inject(ProductLocalFallbackService);
+    fallback.isLocalMode = false;
+    fixture = TestBed.createComponent(ProductListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fallback.isLocalMode = false;
+    localStorage.clear();
+    jest.restoreAllMocks();
+  });
+
+  it('removes the product from the table when the service deletes it', () => {
+    service.deleteProduct.mockReturnValue(of('ok'));
+    const localDelete = jest.spyOn(fallback, 'deleteLocalProduct');
+
+    component.deleteProduct(products[0]);
+    fixture.detectChanges();
+
+    expect(service.deleteProduct).toHaveBeenCalledWith('a1');
+    expect(localDelete).not.toHaveBeenCalled();
+    expect(component.products.map((p) => p.id)).toEqual(['b2']);
+    expect(fixture.nativeElement.querySelectorAll('tbody tr .product-name')).toHaveLength(1);
+  });
+
+  it('deletes locally when the service fails', () => {
+    service.deleteProduct.mockReturnValue(throwError(() => new Error('503')));
+    fallback.saveLocalProduct(products[0]);
+
+    component.deleteProduct(products[0]);
+
+    expect(fallback.getSavedProducts()).toEqual([]);
+    expect(component.products.map((p) => p.id)).toEqual(['b2']);
+  });
+
+  it('deletes locally without calling the service in local mode', () => {
+    fallback.saveLocalProduct(products[0]);
+    component.useMockFallback();
+    const before = component.products.length;
+
+    component.deleteProduct(products[0]);
+
+    expect(service.deleteProduct).not.toHaveBeenCalled();
+    expect(fallback.getSavedProducts()).toEqual([]);
+    expect(component.products).toHaveLength(before - 1);
+  });
+
+  it('opens the actions menu with Editar and Eliminar and closes it on outside click', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    (el.querySelector('.menu-trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const items = Array.from(el.querySelectorAll('.actions-menu__item')).map((i) => i.textContent?.trim());
+    expect(items).toEqual(['Editar', 'Eliminar']);
+    expect(el.querySelector('.actions-menu__item')?.getAttribute('href')).toBe('/products/edit/a1');
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.actions-menu')).toBeNull();
+  });
+
+  it('asks for confirmation before deleting and allows cancelling', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    service.deleteProduct.mockReturnValue(of('ok'));
+    (el.querySelector('.menu-trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (el.querySelector('.actions-menu__item--danger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.modal')?.textContent).toContain('Producto A');
+    (el.querySelector('.modal .btn-secondary') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.modal')).toBeNull();
+    expect(service.deleteProduct).not.toHaveBeenCalled();
+
+    component.requestDelete(products[0]);
+    fixture.detectChanges();
+    (el.querySelector('.modal .btn-primary') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(service.deleteProduct).toHaveBeenCalledWith('a1');
+    expect(component.products.map((p) => p.id)).toEqual(['b2']);
+  });
+
+  it('shows an error and keeps the product when local deletion fails', () => {
+    service.deleteProduct.mockReturnValue(throwError(() => new Error('503')));
+    jest.spyOn(fallback, 'deleteLocalProduct').mockImplementation(() => {
+      throw new Error('storage');
+    });
+
+    component.deleteProduct(products[0]);
+    fixture.detectChanges();
+
+    expect(component.products).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain('No se pudo eliminar el producto');
+  });
+});
+
 describe('ProductListComponent server rendering', () => {
   it('does not request products during server rendering', async () => {
     const service = { getProducts: jest.fn() };
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
       providers: [
+        provideRouter([]),
         { provide: FinancialProductsService, useValue: service },
         { provide: PLATFORM_ID, useValue: 'server' },
       ],

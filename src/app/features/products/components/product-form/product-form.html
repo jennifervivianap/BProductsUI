@@ -1,0 +1,132 @@
+<section class="form-page">
+  <div class="form-card">
+    <div class="form-header">
+      <h1>{{ isEditMode() ? 'Editar Producto' : 'Formulario de Registro' }}</h1>
+      <a routerLink="/" class="btn-back">Volver</a>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="product-form">
+      <div class="form-grid">
+        <!-- ID -->
+        <div class="form-field">
+          <label for="id">ID</label>
+          <input
+            id="id"
+            type="text"
+            formControlName="id"
+            [class.invalid]="showError('id')"
+          />
+          @if (showError('id')) {
+            <span class="error-msg">
+              @if (form.controls.id.hasError('required')) { ID requerido! }
+              @else if (form.controls.id.hasError('minlength') || form.controls.id.hasError('maxlength')) {
+                ID debe tener entre 3 y 10 caracteres!
+              }
+              @else if (form.controls.id.hasError('idExists')) { ID no válido! Ya existe. }
+              @else if (form.controls.id.hasError('idCheckError')) { No se pudo validar el ID en este momento! }
+            </span>
+          }
+        </div>
+
+        <!-- Nombre -->
+        <div class="form-field">
+          <label for="name">Nombre</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            [class.invalid]="showError('name')"
+          />
+          @if (showError('name')) {
+            <span class="error-msg">
+              @if (form.controls.name.hasError('required')) { Nombre requerido! }
+              @else { Nombre debe tener entre 5 y 100 caracteres! }
+            </span>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-field">
+          <label for="description">Descripción</label>
+          <input
+            id="description"
+            type="text"
+            formControlName="description"
+            [class.invalid]="showError('description')"
+          />
+          @if (showError('description')) {
+            <span class="error-msg">
+              @if (form.controls.description.hasError('required')) { Descripción requerida! }
+              @else { Descripción debe tener entre 10 y 200 caracteres! }
+            </span>
+          }
+        </div>
+
+        <!-- Logo -->
+        <div class="form-field">
+          <label for="logo">Logo</label>
+          <input
+            id="logo"
+            type="text"
+            formControlName="logo"
+            [class.invalid]="showError('logo')"
+          />
+          @if (showError('logo')) {
+            <span class="error-msg">Logo requerido!</span>
+          }
+        </div>
+
+        <!-- Fecha Liberación -->
+        <div class="form-field">
+          <label for="date_release">Fecha Liberación</label>
+          <input
+            id="date_release"
+            type="date"
+            formControlName="date_release"
+            [class.invalid]="showError('date_release')"
+          />
+          @if (showError('date_release')) {
+            <span class="error-msg">
+              @if (form.controls.date_release.hasError('required')) { Fecha de liberación requerida! }
+              @else { La fecha debe ser igual o mayor a la fecha actual! }
+            </span>
+          }
+        </div>
+
+        <!-- Fecha Revisión -->
+        <div class="form-field">
+          <label for="date_revision">Fecha Revisión</label>
+          <input
+            id="date_revision"
+            type="date"
+            formControlName="date_revision"
+            [class.invalid]="showError('date_revision')"
+          />
+          @if (showError('date_revision')) {
+            <span class="error-msg">
+              @if (form.controls.date_revision.hasError('required')) { Fecha de revisión requerida! }
+              @else { Debe ser exactamente un año posterior a la fecha de liberación! }
+            </span>
+          }
+        </div>
+      </div>
+
+      @if (submitError()) {
+        <p class="submit-error">{{ submitError() }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onReset()" [disabled]="isSubmitting()">
+          Reiniciar
+        </button>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="form.invalid || form.pending || isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Guardando...' : 'Enviar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

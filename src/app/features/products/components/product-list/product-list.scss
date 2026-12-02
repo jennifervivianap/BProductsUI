@@ -20,13 +20,19 @@
   flex-wrap: wrap;
 }
 
+.search-input,
+.btn-secondary,
+.page-btn,
+.page-size-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+}
+
 .search-input {
   width: 240px;
   max-width: 100%;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background-color: #ffffff;
   color: #0f172a;
   font-size: 14px;
 
@@ -36,58 +42,56 @@
   }
 }
 
-.btn-primary {
-  background-color: #ffdd00;
+.btn-primary,
+.btn-secondary {
   color: #1e293b;
-  border: 1px solid #e6c700;
   border-radius: 6px;
-  padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+.btn-primary {
+  background-color: #ffdd00;
+  border: 1px solid #e6c700;
+  padding: 10px 18px;
 
   &:hover {
     background-color: #f2d200;
   }
-
-  &:focus-visible {
-    outline: 2px solid #0f294a;
-    outline-offset: 2px;
-  }
 }
 
 .btn-secondary {
-  background-color: #ffffff;
-  color: #1e293b;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
   padding: 10px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
 
   &:hover {
     background-color: #f8fafc;
   }
+}
 
-  &:focus-visible {
-    outline: 2px solid #0f294a;
-    outline-offset: 2px;
-  }
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.menu-trigger:focus-visible,
+.page-btn:focus-visible,
+.page-size-select:focus-visible {
+  outline: 2px solid #0f294a;
+  outline-offset: 2px;
+}
+
+.table-card,
+.state-card {
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
 }
 
 .table-card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .table-wrapper {
-  width: 100%;
   overflow-x: auto;
 }
 
@@ -105,12 +109,12 @@
   }
 
   th {
-    background-color: #f8fafc;
     color: #475569;
     font-weight: 600;
     white-space: nowrap;
   }
 
+  th,
   tbody tr:hover {
     background-color: #f8fafc;
   }
@@ -123,56 +127,132 @@
   display: block;
 }
 
-.product-name {
+.product-name,
+.page-indicator,
+.state-message {
   font-weight: 500;
 }
 
 .actions-col {
   width: 48px;
-  text-align: center;
+}
+
+.menu-trigger,
+.actions-menu__item {
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
 .menu-trigger {
-  background: transparent;
-  border: none;
   font-size: 18px;
   color: #475569;
-  cursor: pointer;
   padding: 4px 8px;
   border-radius: 4px;
 
   &:hover {
     background-color: #e2e8f0;
   }
+}
 
+.actions-menu {
+  position: fixed;
+  z-index: 20;
+  min-width: 140px;
+  display: grid;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+  overflow: hidden;
+}
+
+.actions-menu__item {
+  padding: 10px 14px;
+  color: #1e293b;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+
+  &:hover,
   &:focus-visible {
-    outline: 2px solid #0f294a;
-    outline-offset: 2px;
+    background-color: #f1f5f9;
+    outline: none;
   }
 }
 
+.actions-menu__item--danger {
+  color: #b91c1c;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.modal {
+  width: 360px;
+  max-width: calc(100% - 32px);
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
+}
+
+.modal__message {
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+
+.modal__actions {
+  justify-content: flex-end;
+}
+
+.modal__actions,
+.state-actions {
+  display: flex;
+  gap: 12px;
+}
+
 .empty-row {
-  text-align: center;
   color: #64748b;
   padding: 28px 16px;
 }
 
-.table-footer {
+.empty-row,
+.state-card,
+.actions-col {
+  text-align: center;
+}
+
+.table-footer,
+.fallback-banner {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  font-size: 14px;
-  color: #475569;
-  background-color: #ffffff;
   flex-wrap: wrap;
 }
 
+.table-footer {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #475569;
+}
+
 .results-count {
-  font-size: 13px;
   font-weight: 600;
   color: #0f294a;
+}
+
+.results-count,
+.page-indicator {
+  font-size: 13px;
 }
 
 .pagination-controls {
@@ -182,29 +262,21 @@
 }
 
 .page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  background-color: #ffffff;
   color: #0f294a;
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
     background-color: #ffdd00;
     border-color: #e6c700;
-  }
-
-  &:focus-visible {
-    outline: 2px solid #0f294a;
-    outline-offset: 2px;
   }
 
   &:disabled {
@@ -214,49 +286,32 @@
 }
 
 .page-indicator {
-  font-size: 13px;
   color: #334155;
-  font-weight: 500;
 }
 
 .page-size-select {
   padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background-color: #ffffff;
   color: #1e293b;
   font-size: 14px;
   cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid #0f294a;
-    outline-offset: 2px;
-  }
 }
 
 .state-card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
   padding: 28px;
-  text-align: center;
 }
 
 .state-card--error {
   border-color: #fca5a5;
-  background-color: #fef2f2;
+  background: #fef2f2;
 }
 
 .state-message {
   margin: 0 0 16px;
   color: #991b1b;
-  font-weight: 500;
 }
 
 .state-actions {
-  display: flex;
   justify-content: center;
-  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -268,18 +323,4 @@
   border: 1px solid #fde68a;
   color: #92400e;
   font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
 }

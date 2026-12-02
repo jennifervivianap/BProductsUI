@@ -10,7 +10,7 @@
         (ngModelChange)="onSearchChange($event)"
       />
 
-      <button type="button" class="btn-primary">
+      <button type="button" class="btn-primary" routerLink="/products/new">
         Agregar
       </button>
     </div>
@@ -40,6 +40,8 @@
         Reintentar conexión
       </button>
     </div>
+
+    <p *ngIf="deleteError" class="state-message" role="alert">{{ deleteError }}</p>
 
     <div *ngIf="!isLoading && !errorMessage" class="table-card">
       <div class="table-wrapper">
@@ -72,10 +74,37 @@
                 <button
                   type="button"
                   class="menu-trigger"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="openMenuId === product.id"
                   [attr.aria-label]="'Acciones para ' + product.name"
+                  (click)="toggleMenu(product, $event)"
                 >
                   ⋮
                 </button>
+                <div
+                  *ngIf="openMenuId === product.id"
+                  class="actions-menu"
+                  role="menu"
+                  [style.top.px]="menuPosition.top"
+                  [style.right.px]="menuPosition.right"
+                  (click)="$event.stopPropagation()"
+                >
+                  <a
+                    role="menuitem"
+                    class="actions-menu__item"
+                    [routerLink]="['/products/edit', product.id]"
+                  >
+                    Editar
+                  </a>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="actions-menu__item actions-menu__item--danger"
+                    (click)="requestDelete(product)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
               </td>
             </tr>
 
@@ -124,7 +153,6 @@
         </nav>
 
         <label class="page-size-control">
-          <span class="sr-only">Cantidad de registros</span>
           <select
             class="page-size-select"
             aria-label="Cantidad de registros por página"
@@ -137,6 +165,32 @@
           </select>
         </label>
       </footer>
+    </div>
+
+    <div
+      *ngIf="productToDelete"
+      class="modal-backdrop"
+      (click)="cancelDelete()"
+    >
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <p id="delete-modal-title" class="modal__message">
+          ¿Estás seguro de eliminar el producto {{ productToDelete.name }}?
+        </p>
+        <div class="modal__actions">
+          <button type="button" class="btn-secondary" (click)="cancelDelete()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-primary" (click)="confirmDelete()">
+            Confirmar
+          </button>
+        </div>
+      </div>
     </div>
   </main>
 </section>

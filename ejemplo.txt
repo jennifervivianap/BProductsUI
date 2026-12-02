@@ -1,0 +1,125 @@
+====================================================================
+GUÍA Y ESCENARIOS DE PRUEBA — PRODUCTOS FINANCIEROS
+====================================================================
+
+RUTAS
+- /                      Listado (búsqueda, paginación, menú de acciones).
+- /products/new          Crear producto.
+- /products/edit/:id     Editar producto.
+
+COMPORTAMIENTO GENERAL
+- Al abrir el listado se consulta el servicio. Si falla (503, sin conexión
+  o más de 10 s) se muestra un error con "Reintentar" y "Usar datos de
+  respaldo (prueba local)". No se pasa a datos locales sin que lo pidas.
+- Datos locales = 22 productos semilla + los guardados en localStorage,
+  clave: b_products_ui_local_fallback_v1 (DevTools > Application > Local Storage).
+- Si el servicio falla al crear/editar, el producto se guarda en esa clave
+  y se vuelve a "/" en modo local. En modo local ya no se llama al servicio.
+- "Reintentar conexión" (banner amarillo) vuelve a consultar el servicio.
+
+REGLAS DEL FORMULARIO
+- ID: obligatorio, 3 a 10 caracteres, único (se valida al salir del campo).
+  Si no se puede comprobar: "No se pudo validar el ID en este momento!".
+- Nombre: 5 a 100 caracteres.
+- Descripción: 10 a 200 caracteres.
+- Logo: solo obligatorio (no valida formato URL).
+- Fecha de liberación: obligatoria, igual o posterior a hoy.
+- Fecha de revisión: se calcula sola, exactamente +1 año.
+- "Enviar" está deshabilitado si el formulario es inválido o está pendiente.
+- "Reiniciar" limpia (crear) o restaura el producto original (editar).
+- Las fechas de abajo usan 2030; si pruebas más tarde, ajústalas
+  manteniendo +1 año exacto.
+
+MODO EDICIÓN
+- El campo ID aparece deshabilitado.
+- Se conservan todas las validaciones y mensajes.
+- Una fecha de liberación histórica (pasada) se permite SI NO se modifica.
+  Si la cambias a otra fecha pasada: "La fecha debe ser igual o mayor a la
+  fecha actual!".
+- Si el id no existe: "No se encontró el producto solicitado para editar."
+
+DATOS DE EJEMPLO
+--------------------------------------------------------------------
+A) ID: prueba-a1
+   Nombre: Cuenta Ahorro Prueba
+   Descripción: Cuenta de ahorro digital para pruebas locales y validación de tabla.
+   Logo: https://cdn-icons-png.flaticon.com/512/2830/2830284.png
+   Liberación: 2030-01-15   Revisión: 2031-01-15
+
+B) ID: prueba-b2
+   Nombre: Inversión Prueba
+   Descripción: Producto de inversión a plazo fijo para validar búsqueda y paginación.
+   Logo: https://cdn-icons-png.flaticon.com/512/3135/3135706.png
+   Liberación: 2030-02-20   Revisión: 2031-02-20
+
+C) ID: credvip04
+   Nombre: Tarjeta Crédito VIP
+   Descripción: Tarjeta de crédito internacional con beneficios exclusivos en compras y viajes.
+   Logo: https://cdn-icons-png.flaticon.com/512/8983/8983163.png
+   Liberación: 2030-04-15   Revisión: 2031-04-15
+
+D) ID: prueba-c3
+   Nombre: Producto Eliminación
+   Descripción: Producto temporal creado para verificar el flujo completo de borrado.
+   Logo: https://cdn-icons-png.flaticon.com/512/3221/3221897.png
+   Liberación: 2030-03-10   Revisión: 2031-03-10
+
+ESCENARIOS
+--------------------------------------------------------------------
+1. Listado, búsqueda y paginación
+   - Pulsa "Usar datos de respaldo": 22 productos, 5 por página.
+   - Tamaños disponibles: 5, 10, 20. Usa < y > (Página X de Y).
+   - Busca "tarjeta" o un ID: filtra por id, nombre y descripción y
+     vuelve a la página 1. Sin coincidencias: "No hay productos para mostrar."
+
+2. Crear (con backend caído)
+   - "Agregar" > /products/new. Completa el ejemplo A y "Enviar".
+   - Vuelve a "/", aparece en la tabla con el banner de datos locales.
+   - Verifica en localStorage que la clave contiene prueba-a1.
+   - Recarga la página: se consulta de nuevo el servicio; pulsa "Usar datos
+     de respaldo" y prueba-a1 aparece primero.
+   - Repite con B y C.
+
+3. Validaciones de creación
+   - ID "ab": "ID debe tener entre 3 y 10 caracteres!".
+   - ID ya existente (ej. prueba-a1): "ID no válido! Ya existe."
+   - Nombre "abc" y descripción corta: mensajes de longitud.
+   - Fecha de liberación pasada: mensaje de fecha mínima.
+   - Cambia la liberación y comprueba que la revisión se recalcula (+1 año).
+
+4. Menú contextual
+   - Pulsa los tres puntos (⋮) de una fila: aparecen "Editar" y "Eliminar".
+   - Se cierra al hacer clic fuera, con Escape o al pulsar de nuevo ⋮.
+   - Ya no existe un botón "Eliminar" suelto en la fila.
+
+5. Editar
+   - ⋮ > Editar en prueba-a1 (o en cualquier semilla): /products/edit/prueba-a1.
+   - El ID está deshabilitado; el resto aparece precargado.
+   - Semilla con liberación pasada (ej. 2026-06-xx): cambia solo el nombre a
+     "Cuenta Ahorro Editada" y "Enviar": se guarda sin error de fecha.
+   - Cambia la liberación a una fecha pasada: aparece el error y no se envía.
+   - Borra el nombre: "Nombre requerido!" y "Enviar" se deshabilita.
+   - Tras guardar vuelve a "/" y el cambio se ve en la tabla y en
+     b_products_ui_local_fallback_v1 (modo local/servicio caído).
+
+6. Eliminar con confirmación (usa D: prueba-c3)
+   - Crea prueba-c3 y verifica que está en la tabla y en localStorage.
+   - ⋮ > Eliminar: modal "¿Estás seguro de eliminar el producto Producto
+     Eliminación?" con Cancelar y Confirmar.
+   - Cancelar (o clic en el fondo): no pasa nada.
+   - Confirmar: desaparece de la tabla y de b_products_ui_local_fallback_v1.
+   - Con servicio operativo se llama a deleteProduct(id); si falla o estás
+     en modo local, se elimina del respaldo local.
+   - Si el almacenamiento falla: "No se pudo eliminar el producto del
+     almacenamiento local." y el producto se mantiene.
+   - Recarga y vuelve a datos locales: prueba-c3 no reaparece.
+
+7. Eliminar un producto semilla
+   - Desaparece de la vista, pero las semillas no se guardan en
+     localStorage, así que reaparecen al volver a cargar los datos locales.
+     Solo los productos guardados en localStorage se eliminan de forma
+     persistente.
+
+8. Error de servicio
+   - Con el backend caído: error + "Reintentar" (muestra el error de nuevo
+     si sigue fallando) y "Usar datos de respaldo".

@@ -1,0 +1,132 @@
+.form-page {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background-color: #f4f6f9;
+  min-height: calc(100vh - 80px);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.form-page :is(h1, label, input, button, a, span) {
+  font-family: inherit;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 760px;
+  background: #ffffff;
+  border-radius: 4px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(15, 41, 74, 0.08);
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #e5e7eb;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f294a;
+  }
+}
+
+.btn-back {
+  color: #0f294a;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0f294a;
+  }
+
+  input {
+    height: 42px;
+    padding: 0 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    color: #0f294a;
+    background-color: #ffffff;
+
+    &:disabled {
+      background-color: #f1f5f9;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    &.invalid {
+      border-color: #dc2626;
+    }
+  }
+}
+
+.error-msg {
+  color: #dc2626;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.submit-error {
+  margin-top: 1rem;
+  color: #dc2626;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+.btn-secondary,
+.btn-primary {
+  height: 44px;
+  padding: 0 1.75rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: none;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background-color: #e9ecf1;
+  color: #0f294a;
+}
+
+.btn-primary {
+  background-color: #ffdd00;
+  color: #0f294a;
+}
